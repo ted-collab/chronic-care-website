@@ -1,0 +1,131 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chronic Care Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+  <!-- Navigation Bar -->
+  <nav class="bg-teal-600 text-white p-4 sticky top-0 shadow-md">
+    <div class="container mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold">Chronic Care Solutions</h1>
+      <div class="space-x-4">
+        <a href="#home" class="hover:text-gray-200">Home</a>
+        <a href="#about" class="hover:text-gray-200">About</a>
+        <a href="#contact" class="hover:text-gray-200">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section with Image -->
+  <section id="home" class="bg-teal-500 text-white h-screen flex items-center justify-center">
+    <div class="container mx-auto flex flex-col md:flex-row items-center">
+      <div class="md:w-1/2 text-center md:text-left p-6">
+        <h2 class="text-4xl font-bold mb-4">Empowering Chronic Care Management</h2>
+        <p class="text-lg mb-6">Join our platform to streamline chronic care for your patients. Connect with tools and resources designed for primary care doctors.</p>
+      </div>
+      <div class="md:w-1/2 p-6">
+        <!-- Placeholder for image of doctors -->
+        <div class="bg-gray-300 w-full h-64 rounded-lg flex items-center justify-center">
+          <p class="text-gray-600">Image of smiling primary care doctors in a clinic</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Landing Page Form Section -->
+  <section id="contact" class="py-16 bg-white">
+    <div class="container mx-auto text-center">
+      <h2 class="text-3xl font-bold mb-8">Get Started with Chronic Care Solutions</h2>
+      <p class="text-lg mb-6 max-w-2xl mx-auto">Primary care doctors, sign up to access our chronic care management platform. Enter your details below to learn more.</p>
+      <div class="max-w-md mx-auto">
+        <input type="text" placeholder="Your Name" id="name" class="w-full p-3 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <input type="email" placeholder="Your Email" id="email" class="w-full p-3 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <input type="tel" placeholder="Your Phone Number" id="phone" class="w-full p-3 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <button class="bg-teal-600 text-white px-6 py-3 rounded font-semibold hover:bg-teal-700" onclick="submitForm()">Submit</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="py-16 bg-gray-200">
+    <div class="container mx-auto text-center">
+      <h2 class="text-3xl font-bold mb-8">About Our Platform</h2>
+      <p class="text-lg max-w-2xl mx-auto">Our platform supports primary care doctors in managing chronic care patients with tools for patient monitoring, care coordination, and data-driven insights. Designed for clinics like HealthyU and Vibrant Health, we help you improve patient outcomes efficiently.</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-teal-600 text-white text-center p-4">
+    <p>&copy; 2025 Chronic Care Solutions. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Smooth scrolling for navigation links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+
+    // Form submission handler
+    function submitForm() {
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const phone = document.getElementById('phone').value;
+      if (name && email && phone) {
+        alert(`Thank you, ${name}! Your details (Email: ${email}, Phone: ${phone}) have been submitted.`);
+        document.getElementById('name').value = '';
+        document.getElementById('email').value = '';
+        document.getElementById('phone').value = '';
+      } else {
+        alert('Please fill out all fields.');
+      }
+    }
+  </script>
+</body>
+</html>
